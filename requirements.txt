@@ -1,0 +1,4 @@
+beautifulsoup4==4.14.3
+pypdf==6.6.0
+requests==2.32.5
+weasyprint==67.0

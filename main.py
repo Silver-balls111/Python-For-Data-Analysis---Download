@@ -97,18 +97,22 @@ while True:
     head.append(style_tag)
 
     title = soup.select("h1")[0].get_text()
+    print(f'HTML Parsed for "{title}" - {time.ctime()}')
     log = open("../logFile.txt", "a", encoding="utf-8")
     log.write(f'HTML Parsed for "{title}" - {time.ctime()}\n')
 
     modified_html = str(soup)
     HTML(string=modified_html, base_url=url).write_pdf(f"{title}.pdf")
+    print(f"{title}.pdf created successfully - {time.ctime()}\n\n")
     log.write(f"{title}.pdf created successfully - {time.ctime()}\n\n")
 
     try:
         next_page_elem = soup.select("div.nav-page:nth-child(2) > a:nth-child(1)")[0]
         url = "https://wesmckinney.com/book" + str(next_page_elem.get("href"))[1:]
     except IndexError:
-        log.write("-" * 100 + "\nNo next page found. Exiting...\n" + "-" * 100)
+        message = "-" * 100 + "\nNo next page found. Exiting...\n" + "-" * 100
+        print(message)
+        log.write(message)
         break
 
 chapters = {}
@@ -120,17 +124,23 @@ for filename in os.listdir("."):
 chapters = dict(sorted(chapters.items(), key=lambda item: item[1]))
 
 writer = pypdf.PdfWriter()
-log.write("\n" + "-" * 100 + "\n Started Merging of PDF's... \n" + "-" * 100)
+message = "\n" + "-" * 100 + "\n Started Merging of PDF's... \n" + "-" * 100
+print(message)
+log.write(message)
+
 for pdfFilename in chapters.keys():
     writer.append(pdfFilename)
+    print(f"\n Merged {pdfFilename} - {time.ctime()}")
     log.write(f"\n Merged {pdfFilename} - {time.ctime()}")
 
 with open("../pythonForDataAnalysis.pdf", "wb") as file:
     writer.write(file)
-    log.write(
+    message = (
         "\n"
         + "-" * 100
         + "\n Successfully Created pythonForDataAnalysis.pdf \n"
         + "-" * 100
     )
+    print(message)
+    log.write(message)
     log.close()
